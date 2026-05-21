@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARWOC OCS — Module 01 Deliverables Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --olive: #2E3020;
+    --olive-mid: #4A4E35;
+    --olive-light: #7A7F5A;
+    --tan: #C8BC9C;
+    --tan-light: #F0EBE0;
+    --tan-lighter: #FAF8F4;
+    --blood: #7A1C1C;
+    --gold: #B8860B;
+    --gold-light: #FBF3DC;
+    --white: #FFFFFF;
+    --text: #1C1A12;
+    --text-mid: #4A4640;
+    --text-light: #888070;
+    --border: #D8D2C0;
+    --border-light: #EDE8DC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background: var(--tan-lighter);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--olive);
+    color: white;
+    padding: 0;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 40px 28px;
+  }
+  .header-eyebrow {
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tan);
+    margin-bottom: 10px;
+  }
+  .header-title {
+    font-size: 28px;
+    font-weight: normal;
+    letter-spacing: -0.01em;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .header-sub {
+    font-family: 'Arial', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+  }
+  .header-rule {
+    height: 3px;
+    background: linear-gradient(90deg, var(--blood) 0%, var(--gold) 100%);
+  }
+
+  /* INTRO CARD */
+  .intro-card {
+    max-width: 900px;
+    margin: 32px auto 0;
+    padding: 0 40px;
+  }
+  .intro-inner {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--olive-mid);
+    padding: 20px 24px;
+    border-radius: 2px;
+  }
+  .intro-inner p {
+    font-family: 'Arial', sans-serif;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.7;
+  }
+  .intro-inner strong { color: var(--text); }
+
+  /* NAV TABS */
+  .tab-nav {
+    max-width: 900px;
+    margin: 28px auto 0;
+    padding: 0 40px;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 10px 18px 12px;
+    border: none;
+    background: none;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--olive); }
+  .tab-btn.active {
+    color: var(--olive);
+    border-bottom-color: var(--blood);
+  }
+
+  /* CONTENT AREA */
+  .content-area {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'Arial', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  /* FORM CARD */
+  .form-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .form-card-header {
+    background: var(--tan-light);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .form-card-title {
+    font-size: 15px;
+    font-weight: normal;
+    color: var(--olive);
+    letter-spacing: -0.01em;
+  }
+  .form-card-badge {
+    font-family: 'Arial', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .badge-resource { background: #EEF0E8; color: #3B3D2A; }
+  .badge-required { background: #F5ECEC; color: #7A1C1C; }
+
+  .form-card-body { padding: 24px; }
+
+  /* FORM ELEMENTS */
+  .field-group { margin-bottom: 20px; }
+  .field-label {
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  input[type="text"], input[type="date"], textarea, select {
+    width: 100%;
+    font-family: 'Arial', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--tan-lighter);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: var(--olive-light); background: white; }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  .inline-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .inline-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* TRACKER TABLE */
+  .tracker-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+  }
+  .tracker-table th {
+    background: var(--olive);
+    color: white;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .tracker-table th:first-child { text-align: left; padding-left: 14px; }
+  .tracker-table td {
+    border-bottom: 1px solid var(--border-light);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .tracker-table td:first-child {
+    text-align: left;
+    padding-left: 14px;
+    font-weight: 600;
+    color: var(--text-mid);
+    background: var(--tan-lighter);
+  }
+  .tracker-table tr:hover td { background: #F5F2EA; }
+  .tracker-table tr:hover td:first-child { background: #EDE9DC; }
+
+  .tracker-table select {
+    padding: 2px 4px;
+    font-size: 11px;
+    border-radius: 2px;
+    text-align: center;
+    width: 52px;
+  }
+  .tracker-table input[type="text"] {
+    padding: 3px 6px;
+    font-size: 11px;
+    min-height: unset;
+  }
+
+  /* SCORE TABLE */
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Arial', sans-serif;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .score-table th {
+    background: var(--olive-mid);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  .score-table th:last-child { text-align: center; width: 100px; }
+  .score-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: middle;
+  }
+  .score-table td:last-child { text-align: center; }
+  .score-table tr:nth-child(even) td { background: var(--tan-lighter); }
+  .pillar-header td {
+    background: var(--tan-light) !important;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--olive);
+    border-top: 2px solid var(--border);
+  }
+  .score-select {
+    width: 60px;
+    text-align: center;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  /* SCORE DISPLAY */
+  .score-display {
+    background: var(--olive);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    border-radius: 2px;
+  }
+  .score-total-label {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tan);
+  }
+  .score-total-num {
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+  }
+  .score-interp {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    text-align: right;
+    max-width: 300px;
+  }
+
+  /* READING LOG */
+  .reading-log {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .reading-year {
+    text-align: center;
+  }
+  .reading-year label {
+    font-family: 'Arial', sans-serif;
+    font-size: 10px;
+    color: var(--text-light);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .reading-year input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--olive);
+  }
+
+  /* WORST CASE BLOCK */
+  .wc-block {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blood);
+    border-radius: 2px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    background: #FDFCFA;
+  }
+  .wc-title {
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blood);
+    margin-bottom: 14px;
+  }
+
+  /* ACTION BAR */
+  .action-bar {
+    background: white;
+    border-top: 2px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 100%;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+  }
+  .action-bar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .action-status {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .btn-group { display: flex; gap: 10px; }
+
+  .btn {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--olive);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--olive-mid); }
+  .btn-secondary {
+    background: white;
+    color: var(--olive);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--tan-light); }
+  .btn-download {
+    background: var(--blood);
+    color: white;
+  }
+  .btn-download:hover { background: #5A1414; }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar-bg {
+    width: 120px;
+    height: 6px;
+    background: var(--border-light);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--olive-light);
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .progress-label {
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+
+  @media (max-width: 700px) {
+    .header-inner, .intro-card, .content-area { padding-left: 20px; padding-right: 20px; }
+    .tab-nav { padding-left: 20px; padding-right: 20px; overflow-x: auto; }
+    .inline-row, .inline-row-2 { grid-template-columns: 1fr; }
+    .reading-log { grid-template-columns: repeat(5, 1fr); }
+    .action-bar { padding: 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-eyebrow">MARWOC Officers Club Training</div>
+    <h1 class="header-title">Module 01 — Self-Mastery</h1>
+    <p class="header-sub">Deliverables Portal · Complete all five sections · Download your packet on completion</p>
+  </div>
+  <div class="header-rule"></div>
+</header>
+
+<div class="intro-card">
+  <div class="intro-inner">
+    <p><strong>How this works:</strong> Fill out each of the five deliverable sections using the tabs below. Your inputs are saved automatically as you type. When you are done, click <strong>Download PDF Packet</strong> to generate a single document with all five completed worksheets. Module 01 has no qual gate — this packet is for you, not cadre.</p>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('assessment')">① Self-Assessment</button>
+  <button class="tab-btn" onclick="switchTab('routine')">② 30-Day Routine</button>
+  <button class="tab-btn" onclick="switchTab('premeditatio')">③ Premeditatio Malorum</button>
+  <button class="tab-btn" onclick="switchTab('aar')">④ Daily AAR Journal</button>
+  <button class="tab-btn" onclick="switchTab('lejeune')">⑤ Lejeune Reading Card</button>
+</div>
+
+<div class="content-area">
+
+<!-- ============================================================ -->
+<!-- PANEL 1: SELF-MASTERY SELF-ASSESSMENT -->
+<!-- ============================================================ -->
+<div class="panel active" id="panel-assessment">
+  <div class="section-label">Self-Mastery Self-Assessment — Baseline Scoring</div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Candidate Information</span>
+    </div>
+    <div class="form-card-body">
+      <div class="inline-row">
+        <div class="field-group">
+          <label class="field-label">Candidate Name</label>
+          <input type="text" id="sa-name" placeholder="Full name">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cohort</label>
+          <input type="text" id="sa-cohort" placeholder="e.g. OCS-01">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input type="date" id="sa-date">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Pillar 1 — Wake Early</span>
+      <span class="form-card-badge badge-resource">Max 20</span>
+    </div>
+    <div class="form-card-body">
+      <p class="field-hint">1 = never · 2 = rarely · 3 = inconsistent · 4 = mostly held · 5 = ironclad</p>
+      <table class="score-table">
+        <thead><tr><th>Statement</th><th>Score (1–5)</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>I am up before the people who depend on me.</td><td><select class="score-select" onchange="updateScore()" id="p1s1"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>My first two hours are clean — no phone, no scroll, no passive input.</td><td><select class="score-select" onchange="updateScore()" id="p1s2"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I run the morning. The morning does not run me.</td><td><select class="score-select" onchange="updateScore()" id="p1s3"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>When I miss a wake target, I name why in writing the same day.</td><td><select class="score-select" onchange="updateScore()" id="p1s4"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Pillar 2 — Train the Body</span>
+      <span class="form-card-badge badge-resource">Max 20</span>
+    </div>
+    <div class="form-card-body">
+      <table class="score-table">
+        <tbody>
+          <tr><td>I train hard four to six days a week — lift, run, ruck, or combination.</td><td><select class="score-select" onchange="updateScore()" id="p2s1"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>My body composition reflects the standard I expect of those I lead.</td><td><select class="score-select" onchange="updateScore()" id="p2s2"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I track at least one fitness metric and trend it monthly.</td><td><select class="score-select" onchange="updateScore()" id="p2s3"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I do not skip PT for work. I do work after PT.</td><td><select class="score-select" onchange="updateScore()" id="p2s4"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Pillar 3 — Read 30 Minutes</span>
+      <span class="form-card-badge badge-resource">Max 20</span>
+    </div>
+    <div class="form-card-body">
+      <table class="score-table">
+        <tbody>
+          <tr><td>I read at least thirty deliberate minutes a day — book, not feed.</td><td><select class="score-select" onchange="updateScore()" id="p3s1"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I can name the last three books I finished and what I took from each.</td><td><select class="score-select" onchange="updateScore()" id="p3s2"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>My reading list contains both inside-the-craft and outside-the-craft titles.</td><td><select class="score-select" onchange="updateScore()" id="p3s3"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>When I do not know something, my first move is to read on it.</td><td><select class="score-select" onchange="updateScore()" id="p3s4"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Pillar 4 — Journal Daily</span>
+      <span class="form-card-badge badge-resource">Max 20</span>
+    </div>
+    <div class="form-card-body">
+      <table class="score-table">
+        <tbody>
+          <tr><td>I journal at least three minutes daily — date stamped, written down.</td><td><select class="score-select" onchange="updateScore()" id="p4s1"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I run the two-question AAR: what I did well, what I will do better.</td><td><select class="score-select" onchange="updateScore()" id="p4s2"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I review my own pattern at the end of every week.</td><td><select class="score-select" onchange="updateScore()" id="p4s3"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>My journal is honest enough that I would be embarrassed if anyone read it.</td><td><select class="score-select" onchange="updateScore()" id="p4s4"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Pillar 5 — Sleep with Intent</span>
+      <span class="form-card-badge badge-resource">Max 20</span>
+    </div>
+    <div class="form-card-body">
+      <table class="score-table">
+        <tbody>
+          <tr><td>I get seven hours minimum on a normal night.</td><td><select class="score-select" onchange="updateScore()" id="p5s1"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I have a wind-down protocol I run on more nights than not.</td><td><select class="score-select" onchange="updateScore()" id="p5s2"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>I do not brag about, or romanticize, sleep deprivation.</td><td><select class="score-select" onchange="updateScore()" id="p5s3"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+          <tr><td>My sleep environment is built for sleep — dark, cool, quiet, no work.</td><td><select class="score-select" onchange="updateScore()" id="p5s4"><option>-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td><td><input type="text" placeholder="Optional note"></td></tr>
+        </tbody>
+      </table>
+
+      <div class="score-display" id="score-display">
+        <div>
+          <div class="score-total-label">Total Score</div>
+          <div class="score-total-num" id="score-num">— / 100</div>
+        </div>
+        <div class="score-interp" id="score-interp">Score all pillars to see your assessment.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Honest Debrief</span></div>
+    <div class="form-card-body">
+      <div class="inline-row-2">
+        <div class="field-group">
+          <label class="field-label">Pillar I held cleanest</label>
+          <input type="text" id="sa-best-pillar" placeholder="">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Pillar I broke most</label>
+          <input type="text" id="sa-worst-pillar" placeholder="">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">What I learned about myself in this assessment</label>
+        <textarea id="sa-learned" rows="4" placeholder="Be honest. The course only works if you are."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL 2: 30-DAY ROUTINE -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-routine">
+  <div class="section-label">30-Day Officer's Routine Template</div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Commitment</span>
+      <span class="form-card-badge badge-resource">Resource — Not Required to Qual</span>
+    </div>
+    <div class="form-card-body">
+      <div class="inline-row">
+        <div class="field-group">
+          <label class="field-label">Candidate Name</label>
+          <input type="text" id="rt-name" placeholder="">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Cohort Start Date</label>
+          <input type="date" id="rt-start">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input type="date" id="rt-date">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Why this routine, in one sentence</label>
+        <input type="text" id="rt-why" placeholder="">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">The Five Pillars — Set Your Personal Standard</span></div>
+    <div class="form-card-body">
+      <table class="score-table">
+        <thead><tr><th>Pillar</th><th>Module Standard</th><th>My Commitment (specific time / target)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Wake Early</strong></td><td>First two hours clean. No phone, no scroll.</td><td><input type="text" id="rt-p1" placeholder="e.g. 0530 daily"></td></tr>
+          <tr><td><strong>Train the Body</strong></td><td>PT 4–6 days a week. Lift, run, or ruck.</td><td><input type="text" id="rt-p2" placeholder="e.g. 0600 lift M/W/F, run T/Th"></td></tr>
+          <tr><td><strong>Read 30 Minutes</strong></td><td>Officers have books in the head.</td><td><input type="text" id="rt-p3" placeholder="e.g. 0700–0730 daily"></td></tr>
+          <tr><td><strong>Journal Daily</strong></td><td>Two questions, three minutes. AAR-of-one.</td><td><input type="text" id="rt-p4" placeholder="e.g. 2100 nightly"></td></tr>
+          <tr><td><strong>Sleep with Intent</strong></td><td>Seven hours minimum. Recovery is not weakness.</td><td><input type="text" id="rt-p5" placeholder="e.g. lights out by 2200"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">30-Day Tracker</span></div>
+    <div class="form-card-body">
+      <p class="field-hint" style="margin-bottom:14px;">Y = hit · N = miss · — = off-day</p>
+      <div style="overflow-x:auto;">
+      <table class="tracker-table">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Wake</th>
+            <th>Train</th>
+            <th>Read</th>
+            <th>Journal</th>
+            <th>Sleep</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="tracker-body"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">30-Day Debrief</span></div>
+    <div class="form-card-body">
+      <div class="inline-row-2">
+        <div class="field-group">
+          <label class="field-label">Pillar I held cleanest</label>
+          <input type="text" id="rt-best">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Pillar I broke most</label>
+          <input type="text" id="rt-worst">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">What I learned about myself in thirty days</label>
+        <textarea id="rt-learned" rows="4" placeholder=""></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL 3: PREMEDITATIO MALORUM -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-premeditatio">
+  <div class="section-label">Premeditatio Malorum — War-Game the Worst</div>
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <span class="form-card-title">Step 1 — Name the Operation</span>
+    </div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <label class="field-label">Operation / Deal / Decision Under Review</label>
+        <input type="text" id="pm-op" placeholder="">
+      </div>
+      <div class="field-group">
+        <label class="field-label">What is the desired outcome (the win)</label>
+        <textarea id="pm-win" rows="2" placeholder=""></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Date / Window</label>
+        <input type="text" id="pm-date" placeholder="e.g. Q3 2026 close">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:8px;">Step 2 — War-Game the Worst Cases</div>
+
+  <div class="wc-block">
+    <div class="wc-title">Worst-Case #1</div>
+    <div class="field-group"><label class="field-label">What fails</label><textarea id="wc1-what" rows="2" placeholder=""></textarea></div>
+    <div class="inline-row">
+      <div class="field-group"><label class="field-label">Likelihood</label><select id="wc1-likely" style="width:100%"><option value="">Select</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div class="field-group"><label class="field-label">Cost if it hits (dollars, days, reputation)</label><input type="text" id="wc1-cost" placeholder=""></div>
+      <div class="field-group"><label class="field-label">Pre-mortem trigger to watch for</label><input type="text" id="wc1-trigger" placeholder=""></div>
+    </div>
+    <div class="field-group"><label class="field-label">My response — what I will do in the first 24 hours</label><textarea id="wc1-response" rows="3" placeholder=""></textarea></div>
+  </div>
+
+  <div class="wc-block">
+    <div class="wc-title">Worst-Case #2</div>
+    <div class="field-group"><label class="field-label">What fails</label><textarea id="wc2-what" rows="2" placeholder=""></textarea></div>
+    <div class="inline-row">
+      <div class="field-group"><label class="field-label">Likelihood</label><select id="wc2-likely" style="width:100%"><option value="">Select</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div class="field-group"><label class="field-label">Cost if it hits</label><input type="text" id="wc2-cost" placeholder=""></div>
+      <div class="field-group"><label class="field-label">Pre-mortem trigger</label><input type="text" id="wc2-trigger" placeholder=""></div>
+    </div>
+    <div class="field-group"><label class="field-label">My response — first 24 hours</label><textarea id="wc2-response" rows="3" placeholder=""></textarea></div>
+  </div>
+
+  <div class="wc-block">
+    <div class="wc-title">Worst-Case #3</div>
+    <div class="field-group"><label class="field-label">What fails</label><textarea id="wc3-what" rows="2" placeholder=""></textarea></div>
+    <div class="inline-row">
+      <div class="field-group"><label class="field-label">Likelihood</label><select id="wc3-likely" style="width:100%"><option value="">Select</option><option>Low</option><option>Medium</option><option>High</option></select></div>
+      <div class="field-group"><label class="field-label">Cost if it hits</label><input type="text" id="wc3-cost" placeholder=""></div>
+      <div class="field-group"><label class="field-label">Pre-mortem trigger</label><input type="text" id="wc3-trigger" placeholder=""></div>
+    </div>
+    <div class="field-group"><label class="field-label">My response — first 24 hours</label><textarea id="wc3-response" rows="3" placeholder=""></textarea></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL 4: DAILY AAR JOURNAL -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-aar">
+  <div class="section-label">Daily Officer's AAR Journal Worksheet</div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Today's AAR</span></div>
+    <div class="form-card-body">
+      <div class="inline-row-2">
+        <div class="field-group"><label class="field-label">Date</label><input type="date" id="aar-date"></div>
+        <div class="field-group"><label class="field-label">Day Count in Cohort</label><input type="text" id="aar-day" placeholder="e.g. Day 3"></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">1) What did I do well today?</label>
+        <textarea id="aar-well" rows="4" placeholder=""></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">2) What will I do better tomorrow?</label>
+        <textarea id="aar-better" rows="4" placeholder=""></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Optional — Deeper Pass (when something is off)</span></div>
+    <div class="form-card-body">
+      <div class="field-group"><label class="field-label">What did I avoid today that I should not have?</label><textarea id="aar-avoid" rows="2" placeholder=""></textarea></div>
+      <div class="field-group"><label class="field-label">Where did I let the day drive me, instead of driving the day?</label><textarea id="aar-driven" rows="2" placeholder=""></textarea></div>
+      <div class="field-group"><label class="field-label">Who do I owe a callback / honor / apology to?</label><textarea id="aar-owe" rows="2" placeholder=""></textarea></div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Weekly Rollup — End of Sunday</span></div>
+    <div class="form-card-body">
+      <div class="field-group"><label class="field-label">Pattern I saw across the week (positive)</label><textarea id="aar-pos" rows="3" placeholder=""></textarea></div>
+      <div class="field-group"><label class="field-label">Pattern I saw across the week (negative)</label><textarea id="aar-neg" rows="3" placeholder=""></textarea></div>
+      <div class="field-group"><label class="field-label">One specific change I will run next week</label><textarea id="aar-change" rows="2" placeholder=""></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PANEL 5: LEJEUNE READING CARD -->
+<!-- ============================================================ -->
+<div class="panel" id="panel-lejeune">
+  <div class="section-label">Lejeune Birthday Message Reading Card</div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">The Officer-as-Older-Brother</span></div>
+    <div class="form-card-body">
+      <p style="font-family:'Arial',sans-serif;font-size:13px;color:var(--text-mid);line-height:1.8;margin-bottom:16px;">Lejeune's central teaching: the relationship between officers and enlisted Marines is the relationship between older and younger brothers — older by virtue of experience, not station, and bearing the older brother's duty: to look out for the younger, to set the standard, and to never put their own ease above the welfare of those they lead.</p>
+      <blockquote style="border-left:3px solid var(--blood);padding:12px 20px;font-style:italic;color:var(--text-mid);font-size:13px;background:var(--tan-lighter);">"Yourself you must conquer first. The Marine officer's first command is over himself." — Lt. Gen. John A. Lejeune</blockquote>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Annual Reading Log — Tick the box every year you read the Birthday Message</span></div>
+    <div class="form-card-body">
+      <div class="reading-log">
+        <div class="reading-year"><label>2026</label><input type="checkbox" id="rl-2026"></div>
+        <div class="reading-year"><label>2027</label><input type="checkbox" id="rl-2027"></div>
+        <div class="reading-year"><label>2028</label><input type="checkbox" id="rl-2028"></div>
+        <div class="reading-year"><label>2029</label><input type="checkbox" id="rl-2029"></div>
+        <div class="reading-year"><label>2030</label><input type="checkbox" id="rl-2030"></div>
+        <div class="reading-year"><label>2031</label><input type="checkbox" id="rl-2031"></div>
+        <div class="reading-year"><label>2032</label><input type="checkbox" id="rl-2032"></div>
+        <div class="reading-year"><label>2033</label><input type="checkbox" id="rl-2033"></div>
+        <div class="reading-year"><label>2034</label><input type="checkbox" id="rl-2034"></div>
+        <div class="reading-year"><label>2035</label><input type="checkbox" id="rl-2035"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="form-card-header"><span class="form-card-title">Personal Reflection</span></div>
+    <div class="form-card-body">
+      <div class="field-group">
+        <label class="field-label">Which of Lejeune's five teachings hits hardest for you right now — and why?</label>
+        <textarea id="lj-reflect" rows="5" placeholder="The officer's first command is over himself. / Bearing is leadership made visible. / Look after your Marines. / Maintain the trust placed in you. / Honor the dead by living the standard."></textarea>
+      </div>
+      <div class="field-group">
+        <label class="field-label">One thing you will do differently as an FTL because of this reading</label>
+        <textarea id="lj-action" rows="3" placeholder=""></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content-area -->
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+  <div class="action-bar-inner">
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:20%"></div></div>
+      <span class="progress-label" id="progress-label">Section 1 of 5</span>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="prevTab()">← Previous</button>
+      <button class="btn btn-primary" onclick="nextTab()">Next →</button>
+      <div style="position:relative;display:inline-block;" id="dl-wrap">
+        <button class="btn btn-download" onclick="toggleDLMenu()">⬇ Download PDF ▾</button>
+        <div id="dl-menu" style="display:none;position:absolute;bottom:44px;right:0;background:white;border:1px solid #D8D2C0;border-radius:2px;min-width:240px;box-shadow:0 -4px 16px rgba(0,0,0,0.12);z-index:100;">
+          <div style="padding:8px 14px;font-family:'Arial',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#888070;border-bottom:1px solid #EDE8DC;">Download by section</div>
+          <button class="dl-item" onclick="downloadSection(0)">① Self-Mastery Self-Assessment</button>
+          <button class="dl-item" onclick="downloadSection(1)">② 30-Day Officer's Routine</button>
+          <button class="dl-item" onclick="downloadSection(2)">③ Premeditatio Malorum</button>
+          <button class="dl-item" onclick="downloadSection(3)">④ Daily AAR Journal</button>
+          <button class="dl-item" onclick="downloadSection(4)">⑤ Lejeune Reading Card</button>
+          <div style="border-top:1px solid #EDE8DC;padding:4px 0;">
+            <button class="dl-item dl-all" onclick="downloadPDF()">⬇ Download Full Packet (all 5)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.dl-item {
+  display:block;width:100%;text-align:left;padding:10px 16px;
+  font-family:'Arial',sans-serif;font-size:12px;color:#1C1A12;
+  background:none;border:none;cursor:pointer;
+}
+.dl-item:hover { background:#F0EBE0; }
+.dl-all { font-weight:700;color:#2E3020; }
+</style>
+
+<script>
+const TABS = ['assessment','routine','premeditatio','aar','lejeune'];
+let currentTab = 0;
+
+// Build tracker rows
+const tbody = document.getElementById('tracker-body');
+for(let d=1;d<=30;d++){
+  const row = document.createElement('tr');
+  const opts = '<option value="">—</option><option>Y</option><option>N</option><option>—</option>';
+  row.innerHTML = `
+    <td>D${String(d).padStart(2,'0')}</td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><select>${opts}</select></td>
+    <td><input type="text" placeholder="" style="min-width:120px"></td>
+  `;
+  tbody.appendChild(row);
+}
+
+function switchTab(name){
+  TABS.forEach((t,i)=>{
+    document.getElementById('panel-'+t).classList.toggle('active', t===name);
+    document.querySelectorAll('.tab-btn')[i].classList.toggle('active', t===name);
+    if(t===name) currentTab=i;
+  });
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextTab(){
+  if(currentTab < TABS.length-1) switchTab(TABS[currentTab+1]);
+}
+function prevTab(){
+  if(currentTab > 0) switchTab(TABS[currentTab-1]);
+}
+
+function updateProgress(){
+  const pct = ((currentTab+1)/TABS.length)*100;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = `Section ${currentTab+1} of ${TABS.length}`;
+}
+
+function getScore(id){
+  const v = document.getElementById(id).value;
+  return (v==='-'||v==='')?0:parseInt(v);
+}
+
+function updateScore(){
+  const ids = ['p1s1','p1s2','p1s3','p1s4','p2s1','p2s2','p2s3','p2s4',
+               'p3s1','p3s2','p3s3','p3s4','p4s1','p4s2','p4s3','p4s4',
+               'p5s1','p5s2','p5s3','p5s4'];
+  const total = ids.reduce((s,id)=>s+getScore(id),0);
+  const filled = ids.filter(id=>document.getElementById(id).value!=='-'&&document.getElementById(id).value!=='').length;
+  if(filled===0){ document.getElementById('score-num').textContent='— / 100'; document.getElementById('score-interp').textContent='Score all pillars to see your assessment.'; return; }
+  document.getElementById('score-num').textContent = total+' / 100';
+  let interp = '';
+  if(total>=70) interp='70+ Officer baseline — keep building.';
+  else if(total>=50) interp='50–69 Mid-rep — pick the worst pillar and double it for thirty days.';
+  else interp='Below 50 — start here today. No shame. Score honestly so the work lands where it should.';
+  document.getElementById('score-interp').textContent = interp;
+}
+
+function toggleDLMenu(){
+  const m = document.getElementById('dl-menu');
+  m.style.display = m.style.display==='none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if(!document.getElementById('dl-wrap').contains(e.target)){
+    document.getElementById('dl-menu').style.display='none';
+  }
+});
+
+function downloadSection(idx){
+  document.getElementById('dl-menu').style.display='none';
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const W=210, margin=18, lineH=6, contentW=W-margin*2;
+  function header(title){
+    doc.setFillColor(46,48,32); doc.rect(0,0,W,22,'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(9); doc.setFont('helvetica','normal');
+    doc.text('MARWOC Officers Club Training  ·  Module 01 — Self-Mastery',margin,10);
+    doc.setFontSize(14); doc.setFont('helvetica','bold'); doc.text(title,margin,18);
+    doc.setTextColor(30,28,20); return 30;
+  }
+  function label(text,y){ doc.setFontSize(8);doc.setFont('helvetica','bold');doc.setTextColor(100,96,80);doc.text(text.toUpperCase(),margin,y);return y+4; }
+  function field(text,y,maxW){ doc.setFontSize(11);doc.setFont('helvetica','normal');doc.setTextColor(30,28,20);const lines=doc.splitTextToSize(text||'—',maxW||contentW);doc.text(lines,margin,y);return y+lines.length*lineH+2; }
+  function rule(y){ doc.setDrawColor(210,205,190);doc.line(margin,y,W-margin,y);return y+4; }
+  function section(text,y){ doc.setFillColor(234,230,218);doc.rect(margin,y-4,contentW,8,'F');doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor(46,48,32);doc.text(text,margin+3,y+1);return y+10; }
+
+  const name = val('sa-name').replace(/\s+/g,'_')||'Candidate';
+  let y;
+
+  if(idx===0){
+    y = header('Self-Mastery Self-Assessment');
+    y=label('Candidate',y);y=field(val('sa-name'),y);
+    y=label('Cohort',y);y=field(val('sa-cohort'),y);
+    y=label('Date',y);y=field(val('sa-date'),y);
+    y=rule(y);
+    const pillars=['Wake Early','Train the Body','Read 30 Minutes','Journal Daily','Sleep with Intent'];
+    const pids=[['p1s1','p1s2','p1s3','p1s4'],['p2s1','p2s2','p2s3','p2s4'],['p3s1','p3s2','p3s3','p3s4'],['p4s1','p4s2','p4s3','p4s4'],['p5s1','p5s2','p5s3','p5s4']];
+    const stmts=[['Up before the people who depend on me','First two hours clean — no phone, no scroll','I run the morning. The morning does not run me.','When I miss a wake target, I name why in writing.'],['Train hard 4–6 days a week','Body composition reflects my standard','Track at least one fitness metric monthly','Do not skip PT for work'],['Read at least 30 deliberate minutes a day','Can name last 3 books and key takeaways','Reading list spans inside and outside the craft','First move when I don\'t know: read'],['Journal 3 minutes daily — date stamped','Run the two-question AAR','Review own pattern end of every week','Journal is honest enough to embarrass me'],['Seven hours minimum','Wind-down protocol most nights','Do not romanticize sleep deprivation','Sleep environment built for sleep']];
+    pillars.forEach((p,pi)=>{
+      if(y>250){doc.addPage();y=20;}
+      y=section(`Pillar ${pi+1} — ${p}`,y);
+      stmts[pi].forEach((s,si)=>{
+        doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(30,28,20);
+        doc.text(doc.splitTextToSize(s,contentW-20),margin,y);
+        doc.setFont('helvetica','bold');doc.setTextColor(46,48,32);
+        doc.text(`Score: ${val(pids[pi][si])||'—'}`,W-margin-20,y);
+        y+=7;
+      });y+=2;
+    });
+    const ids=['p1s1','p1s2','p1s3','p1s4','p2s1','p2s2','p2s3','p2s4','p3s1','p3s2','p3s3','p3s4','p4s1','p4s2','p4s3','p4s4','p5s1','p5s2','p5s3','p5s4'];
+    const total=ids.reduce((s,id)=>{const v=val(id);return s+(v&&v!=='-'?parseInt(v):0);},0);
+    if(y>260){doc.addPage();y=20;}
+    doc.setFillColor(46,48,32);doc.rect(margin,y,contentW,14,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');
+    doc.text(`TOTAL SCORE: ${total} / 100`,margin+4,y+9);y+=20;
+    y=label('Pillar I Held Cleanest',y);y=field(val('sa-best-pillar'),y);
+    y=label('Pillar I Broke Most',y);y=field(val('sa-worst-pillar'),y);
+    y=label('What I Learned',y);y=field(val('sa-learned'),y,contentW);
+    doc.save(`MARWOC_OCS_Mod01_SelfAssessment_${name}.pdf`);
+  }
+
+  else if(idx===1){
+    y=header("30-Day Officer's Routine Template");
+    y=label('Candidate',y);y=field(val('rt-name'),y);
+    y=label('Cohort Start Date',y);y=field(val('rt-start'),y);
+    y=label('Why this routine',y);y=field(val('rt-why'),y,contentW);
+    y=rule(y);
+    y=section('The Five Pillars — Personal Commitments',y);
+    const rtP=['Wake Early','Train the Body','Read 30 Minutes','Journal Daily','Sleep with Intent'];
+    const rtI=['rt-p1','rt-p2','rt-p3','rt-p4','rt-p5'];
+    rtP.forEach((p,i)=>{doc.setFontSize(10);doc.setFont('helvetica','bold');doc.setTextColor(46,48,32);doc.text(p+':',margin,y);doc.setFont('helvetica','normal');doc.setTextColor(30,28,20);doc.text(val(rtI[i])||'—',margin+40,y);y+=lineH;});
+    y=rule(y);
+    y=section('30-Day Tracker Summary',y);
+    const rows=document.querySelectorAll('#tracker-body tr');
+    rows.forEach(row=>{
+      if(y>270){doc.addPage();y=20;}
+      const cells=row.querySelectorAll('td');
+      const day=cells[0].textContent;
+      const vals2=[];
+      for(let c=1;c<=5;c++){const s=cells[c].querySelector('select');vals2.push(s?s.value||'—':'—');}
+      const note=cells[6].querySelector('input')?.value||'';
+      doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(30,28,20);
+      doc.text(`${day}  Wake:${vals2[0]}  Train:${vals2[1]}  Read:${vals2[2]}  Journal:${vals2[3]}  Sleep:${vals2[4]}  ${note}`,margin,y);
+      y+=5;
+    });
+    y+=4;y=rule(y);
+    y=label('Pillar I Held Cleanest',y);y=field(val('rt-best'),y);
+    y=label('Pillar I Broke Most',y);y=field(val('rt-worst'),y);
+    y=label('What I Learned in Thirty Days',y);y=field(val('rt-learned'),y,contentW);
+    doc.save(`MARWOC_OCS_Mod01_30DayRoutine_${name}.pdf`);
+  }
+
+  else if(idx===2){
+    y=header('Premeditatio Malorum — War-Game the Worst');
+    y=label('Operation / Deal / Decision',y);y=field(val('pm-op'),y);
+    y=label('Desired Outcome',y);y=field(val('pm-win'),y,contentW);
+    y=label('Date / Window',y);y=field(val('pm-date'),y);
+    y=rule(y);
+    [['wc1','Worst-Case #1'],['wc2','Worst-Case #2'],['wc3','Worst-Case #3']].forEach(([pre,title])=>{
+      if(y>240){doc.addPage();y=20;}
+      y=section(title,y);
+      y=label('What Fails',y);y=field(val(pre+'-what'),y,contentW);
+      y=label('Likelihood',y);y=field(val(pre+'-likely'),y);
+      y=label('Cost',y);y=field(val(pre+'-cost'),y);
+      y=label('Pre-Mortem Trigger',y);y=field(val(pre+'-trigger'),y);
+      y=label('Response — First 24 Hours',y);y=field(val(pre+'-response'),y,contentW);y+=4;
+    });
+    doc.save(`MARWOC_OCS_Mod01_PremeditatiioMalorum_${name}.pdf`);
+  }
+
+  else if(idx===3){
+    y=header("Daily Officer's AAR Journal");
+    y=label('Date',y);y=field(val('aar-date'),y);
+    y=label('Day Count in Cohort',y);y=field(val('aar-day'),y);
+    y=rule(y);
+    y=label('1) What did I do well today?',y);y=field(val('aar-well'),y,contentW);
+    y=label('2) What will I do better tomorrow?',y);y=field(val('aar-better'),y,contentW);
+    y=rule(y);y=section('Deeper Pass',y);
+    y=label('What I Avoided That I Should Not Have',y);y=field(val('aar-avoid'),y,contentW);
+    y=label('Where the Day Drove Me',y);y=field(val('aar-driven'),y,contentW);
+    y=label('Who I Owe',y);y=field(val('aar-owe'),y,contentW);
+    y=rule(y);y=section('Weekly Rollup',y);
+    y=label('Positive Pattern',y);y=field(val('aar-pos'),y,contentW);
+    y=label('Negative Pattern',y);y=field(val('aar-neg'),y,contentW);
+    y=label('One Change Next Week',y);y=field(val('aar-change'),y,contentW);
+    doc.save(`MARWOC_OCS_Mod01_AARJournal_${name}.pdf`);
+  }
+
+  else if(idx===4){
+    y=header('Lejeune Birthday Message Reading Card');
+    y=section('Annual Reading Log',y);
+    const years=[2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+    years.forEach((yr,i)=>{
+      const checked=document.getElementById('rl-'+yr).checked;
+      const x=margin+(i%5)*36;const ry=y+Math.floor(i/5)*12;
+      doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(80,76,64);
+      doc.text(String(yr),x+5,ry+3);
+      doc.setDrawColor(100,96,80);doc.rect(x,ry-4,10,8);
+      if(checked){doc.setFontSize(12);doc.setFont('helvetica','bold');doc.setTextColor(46,48,32);doc.text('✓',x+1,ry+2);}
+    });
+    y+=28;y=rule(y);
+    y=label('Which teaching hits hardest right now — and why',y);y=field(val('lj-reflect'),y,contentW);
+    y=label('One thing I will do differently as an FTL',y);y=field(val('lj-action'),y,contentW);
+    doc.save(`MARWOC_OCS_Mod01_LejeuneReadingCard_${name}.pdf`);
+  }
+
+  const pageCount=doc.internal.getNumberOfPages();
+  for(let p=1;p<=pageCount;p++){
+    doc.setPage(p);doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(160,152,130);
+    doc.text('MARWOC — Marine Wealth Operations Command  |  Officers Club  |  Confidential',margin,290);
+    doc.text(`Page ${p} of ${pageCount}`,W-margin-20,290);
+  }
+}
+
+function val(id){ const el=document.getElementById(id); if(!el) return ''; return el.value||''; }
+
+function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const W = 210, margin = 18, lineH = 6, contentW = W - margin*2;
+
+  function header(title){
+    doc.setFillColor(46,48,32);
+    doc.rect(0,0,W,22,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(9);
+    doc.setFont('helvetica','normal');
+    doc.text('MARWOC Officers Club Training  ·  Module 01 — Self-Mastery',margin,10);
+    doc.setFontSize(14);
+    doc.setFont('helvetica','bold');
+    doc.text(title,margin,18);
+    doc.setTextColor(30,28,20);
+    return 30;
+  }
+
+  function label(text, y){
+    doc.setFontSize(8);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(100,96,80);
+    doc.text(text.toUpperCase(), margin, y);
+    return y+4;
+  }
+
+  function field(text, y, maxW){
+    doc.setFontSize(11);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(30,28,20);
+    const lines = doc.splitTextToSize(text||'—', maxW||contentW);
+    doc.text(lines, margin, y);
+    return y + lines.length*lineH + 2;
+  }
+
+  function rule(y){ doc.setDrawColor(210,205,190); doc.line(margin,y,W-margin,y); return y+4; }
+  function section(text, y){ doc.setFillColor(234,230,218); doc.rect(margin,y-4,contentW,8,'F'); doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(46,48,32); doc.text(text,margin+3,y+1); return y+10; }
+
+  // --- PAGE 1: SELF-ASSESSMENT ---
+  let y = header('Self-Mastery Self-Assessment');
+  y = label('Candidate', y); y = field(val('sa-name'), y);
+  y = label('Cohort', y); y = field(val('sa-cohort'), y);
+  y = label('Date', y); y = field(val('sa-date'), y);
+  y = rule(y);
+
+  const pillars = ['Wake Early','Train the Body','Read 30 Minutes','Journal Daily','Sleep with Intent'];
+  const pids = [['p1s1','p1s2','p1s3','p1s4'],['p2s1','p2s2','p2s3','p2s4'],['p3s1','p3s2','p3s3','p3s4'],['p4s1','p4s2','p4s3','p4s4'],['p5s1','p5s2','p5s3','p5s4']];
+  const stmts = [
+    ['Up before the people who depend on me','First two hours clean — no phone, no scroll','I run the morning. The morning does not run me.','When I miss a wake target, I name why in writing.'],
+    ['Train hard 4–6 days a week','Body composition reflects my standard','Track at least one fitness metric monthly','Do not skip PT for work'],
+    ['Read at least 30 deliberate minutes a day','Can name last 3 books and key takeaways','Reading list spans inside and outside the craft','First move when I don\'t know: read'],
+    ['Journal 3 minutes daily — date stamped','Run the two-question AAR','Review own pattern end of every week','Journal is honest enough to embarrass me'],
+    ['Seven hours minimum','Wind-down protocol most nights','Do not romanticize sleep deprivation','Sleep environment built for sleep']
+  ];
+
+  pillars.forEach((p,pi)=>{
+    if(y>250){ doc.addPage(); y=20; }
+    y = section(`Pillar ${pi+1} — ${p}`, y);
+    stmts[pi].forEach((s,si)=>{
+      const score = val(pids[pi][si]);
+      doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(30,28,20);
+      doc.text(doc.splitTextToSize(s, contentW-20), margin, y);
+      doc.setFont('helvetica','bold'); doc.setTextColor(46,48,32);
+      doc.text(`Score: ${score||'—'}`, W-margin-20, y);
+      y += 7;
+    });
+    y += 2;
+  });
+
+  const ids=['p1s1','p1s2','p1s3','p1s4','p2s1','p2s2','p2s3','p2s4','p3s1','p3s2','p3s3','p3s4','p4s1','p4s2','p4s3','p4s4','p5s1','p5s2','p5s3','p5s4'];
+  const total = ids.reduce((s,id)=>{ const v=val(id); return s+(v&&v!=='-'?parseInt(v):0); },0);
+  if(y>260){ doc.addPage(); y=20; }
+  doc.setFillColor(46,48,32); doc.rect(margin,y,contentW,14,'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text(`TOTAL SCORE: ${total} / 100`, margin+4, y+9);
+  y += 20;
+  y = label('Pillar I Held Cleanest', y); y = field(val('sa-best-pillar'), y);
+  y = label('Pillar I Broke Most', y); y = field(val('sa-worst-pillar'), y);
+  y = label('What I Learned', y); y = field(val('sa-learned'), y, contentW);
+
+  // --- PAGE 2: 30-DAY ROUTINE ---
+  doc.addPage(); y = header("30-Day Officer's Routine Template");
+  y = label('Candidate', y); y = field(val('rt-name'), y);
+  y = label('Cohort Start Date', y); y = field(val('rt-start'), y);
+  y = label('Why this routine', y); y = field(val('rt-why'), y, contentW);
+  y = rule(y);
+  y = section('The Five Pillars — Personal Commitments', y);
+  const rtPillars = ['Wake Early','Train the Body','Read 30 Minutes','Journal Daily','Sleep with Intent'];
+  const rtIds = ['rt-p1','rt-p2','rt-p3','rt-p4','rt-p5'];
+  rtPillars.forEach((p,i)=>{
+    doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(46,48,32);
+    doc.text(p+':', margin, y);
+    doc.setFont('helvetica','normal'); doc.setTextColor(30,28,20);
+    doc.text(val(rtIds[i])||'—', margin+40, y);
+    y += lineH;
+  });
+  y = rule(y);
+  y = label('Pillar I Held Cleanest', y); y = field(val('rt-best'), y);
+  y = label('Pillar I Broke Most', y); y = field(val('rt-worst'), y);
+  y = label('What I Learned in Thirty Days', y); y = field(val('rt-learned'), y, contentW);
+
+  // --- PAGE 3: PREMEDITATIO ---
+  doc.addPage(); y = header('Premeditatio Malorum — War-Game the Worst');
+  y = label('Operation / Deal / Decision', y); y = field(val('pm-op'), y);
+  y = label('Desired Outcome', y); y = field(val('pm-win'), y, contentW);
+  y = label('Date / Window', y); y = field(val('pm-date'), y);
+  y = rule(y);
+  [['wc1','Worst-Case #1'],['wc2','Worst-Case #2'],['wc3','Worst-Case #3']].forEach(([pre, title])=>{
+    if(y>240){ doc.addPage(); y=20; }
+    y = section(title, y);
+    y = label('What Fails', y); y = field(val(pre+'-what'), y, contentW);
+    y = label('Likelihood', y); y = field(val(pre+'-likely'), y);
+    y = label('Cost', y); y = field(val(pre+'-cost'), y);
+    y = label('Pre-Mortem Trigger', y); y = field(val(pre+'-trigger'), y);
+    y = label('Response — First 24 Hours', y); y = field(val(pre+'-response'), y, contentW);
+    y += 4;
+  });
+
+  // --- PAGE 4: AAR JOURNAL ---
+  doc.addPage(); y = header("Daily Officer's AAR Journal");
+  y = label('Date', y); y = field(val('aar-date'), y);
+  y = label('Day Count in Cohort', y); y = field(val('aar-day'), y);
+  y = rule(y);
+  y = label('1) What did I do well today?', y); y = field(val('aar-well'), y, contentW);
+  y = label('2) What will I do better tomorrow?', y); y = field(val('aar-better'), y, contentW);
+  y = rule(y);
+  y = section('Deeper Pass', y);
+  y = label('What I Avoided That I Should Not Have', y); y = field(val('aar-avoid'), y, contentW);
+  y = label('Where the Day Drove Me', y); y = field(val('aar-driven'), y, contentW);
+  y = label('Who I Owe', y); y = field(val('aar-owe'), y, contentW);
+  y = rule(y);
+  y = section('Weekly Rollup', y);
+  y = label('Positive Pattern', y); y = field(val('aar-pos'), y, contentW);
+  y = label('Negative Pattern', y); y = field(val('aar-neg'), y, contentW);
+  y = label('One Change Next Week', y); y = field(val('aar-change'), y, contentW);
+
+  // --- PAGE 5: LEJEUNE ---
+  doc.addPage(); y = header('Lejeune Birthday Message Reading Card');
+  y = section('Annual Reading Log', y);
+  const years = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+  years.forEach((yr,i)=>{
+    const checked = document.getElementById('rl-'+yr).checked;
+    const x = margin + (i % 5) * 36;
+    const ry = y + Math.floor(i/5)*12;
+    doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(80,76,64);
+    doc.text(String(yr), x+5, ry+3);
+    doc.setDrawColor(100,96,80);
+    doc.rect(x, ry-4, 10, 8);
+    if(checked){ doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(46,48,32); doc.text('✓', x+1, ry+2); }
+  });
+  y += 28;
+  y = rule(y);
+  y = label('Which teaching hits hardest right now — and why', y);
+  y = field(val('lj-reflect'), y, contentW);
+  y = label('One thing I will do differently as an FTL', y);
+  y = field(val('lj-action'), y, contentW);
+
+  // footer on all pages
+  const pageCount = doc.internal.getNumberOfPages();
+  for(let p=1;p<=pageCount;p++){
+    doc.setPage(p);
+    doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(160,152,130);
+    doc.text('MARWOC — Marine Wealth Operations Command  |  Officers Club  |  Confidential', margin, 290);
+    doc.text(`Page ${p} of ${pageCount}`, W-margin-20, 290);
+  }
+
+  const name = val('sa-name').replace(/\s+/g,'_')||'Candidate';
+  doc.save(`MARWOC_OCS_Mod01_${name}.pdf`);
+}
+</script>
+</body>
+</html>
